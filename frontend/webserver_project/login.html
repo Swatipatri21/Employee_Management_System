@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            text-decoration: solid;
+            text-align: center;
+            background-color: rgb(172, 212, 168);
+        }
+        h1{
+          background-color: rgb(45, 99, 45) ;
+        }
+    </style>
+</head>
+<body>
+    <h1>Login Page</h1>
+    <form id = "loginForm">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required><br><br>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required><br><br>
+        <input type="submit" value="Login">
+    </form>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+           fetch("http://localhost:25103/users/login", {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username, password })
+})
+.then(res => res.json())
+.then(data => {
+  if (data.success) {
+    if (data.role === "manager") {
+      alert("Manager login successful!");
+      window.location.href = "manager_dashboard.html";
+    } else {
+      localStorage.setItem("employeeId", data.id); // save employee ID
+      alert("Employee login successful!");
+      window.location.href = "employee_dashboard.html";
+    }
+  } else {
+    alert("Invalid credentials");
+  }
+})
+.catch(err => console.error(err));
+        });
+
+    </script>
+</body>
+</html>

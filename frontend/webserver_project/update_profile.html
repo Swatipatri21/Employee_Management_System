@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Update Profile</title>
+  <style>
+        body{
+            text-decoration: solid;
+            text-align: center;
+            background-color: rgb(172, 212, 168);
+        }
+        h1{
+          background-color: rgb(45, 99, 45) ;
+        }
+    form {
+      margin-top: 20px;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Update My Profile</h1>
+  <form id="profileForm">
+    <label for="username">Username:</label>
+    <input type="text" id="username" required><br><br>
+
+    <label for="password">Password:</label>
+    <input type="password" id="password" required><br><br>
+
+    <label for="name">Name:</label>
+    <input type="text" id="name" required><br><br>
+
+    <label for="city">City:</label>
+    <input type="text" id="city" required><br><br>
+
+    <input type="submit" value="Update Profile">
+  </form>
+
+  <script>
+    // In a real app, you’d get this employeeId from login response/session
+    const employeeId = 4; // Example: replace with dynamic ID after login
+
+    // Load current profile
+    async function loadProfile() {
+      const res = await fetch(`http://localhost:25103/employee/${employeeId}`);
+      const emp = await res.json();
+      document.getElementById('username').value = emp.username;
+      document.getElementById('password').value = emp.password;
+      document.getElementById('name').value = emp.name;
+      document.getElementById('city').value = emp.city;
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const name = document.getElementById('name').value;
+      const city = document.getElementById('city').value;
+
+      try {
+        const response = await fetch(`http://localhost:25103/employee/${employeeId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, name, city })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          alert("Profile updated successfully!");
+          window.location.href = "employee_dashboard.html";
+        } else {
+          alert("Update failed: " + data.message);
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        alert("Server error");
+      }
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>

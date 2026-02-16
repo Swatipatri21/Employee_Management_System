@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Dashboard</title>
+  <style>
+    .menu {
+      margin: 20px;
+    }
+    .employee-list, form {
+      margin: 20px auto;
+      width: 400px;
+      text-align: left;
+    }
+        body{
+            text-decoration: solid;
+            text-align: center;
+            background-color: rgb(172, 212, 168);
+        }
+        h1{
+          background-color: rgb(45, 99, 45) ;
+        }
+  </style>
+</head>
+<body>
+  <h1>Manager Dashboard</h1>
+
+  <!-- Menu -->
+  <div class="menu">
+    <button onclick="showAddForm()">Add Employee</button>
+    <button onclick="loadEmployees()">View Employees</button>
+  </div>
+
+  <!-- Add Employee Form -->
+  <div id="addEmployeeSection" style="display:none;">
+    <h2>Add New Employee</h2>
+    <form id="addEmployeeForm">
+      <label for="username">Username:</label>
+      <input type="text" id="username" placeholder="Username" required><br><br>
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Password" required><br><br>
+      <label for="name">Name:</label>
+      <input type="text" id="name" placeholder="Name" required><br><br>
+      <label for="city">City:</label>
+      <input type="text" id="city" placeholder="City" required><br><br>
+      <input type="submit" value="Add Employee">
+    </form>
+  </div>
+
+  <!-- Employee List -->
+  <div id="employeeList" class="employee-list"></div>
+
+  <script>
+    // Show Add Employee Form
+    function showAddForm() {
+      document.getElementById("addEmployeeSection").style.display = "block";
+      document.getElementById("employeeList").innerHTML = "";
+    }
+
+    // Load all employees
+    async function loadEmployees() {
+      document.getElementById("addEmployeeSection").style.display = "none";
+      const res = await fetch("http://localhost:25103/employee");
+      const employees = await res.json();
+      const list = document.getElementById("employeeList");
+      list.innerHTML = employees.map(emp => `
+        <div>
+          <strong>${emp.name}</strong> (${emp.city}) 
+          <button onclick="deleteEmployee(${emp.id})">Delete</button>
+          <button onclick="updateEmployee(${emp.id})">Update</button>
+        </div>
+      `).join("");
+    }
+
+    // Add new employee
+    document.getElementById("addEmployeeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const name = document.getElementById("name").value;
+      const city = document.getElementById("city").value;
+
+      try {
+        const res = await fetch("http://localhost:25103/employee", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, name, city })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert("Employee added successfully!");
+          loadEmployees();
+          document.getElementById("addEmployeeForm").reset();
+        } else {
+          alert("Failed to add employee: " + data.message);
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        alert("Server error");
+      }
+    });
+
+    // Delete employee
+    async function deleteEmployee(id) {
+      await fetch(`http://localhost:25103/employee/${id}`, { method: "DELETE" });
+      alert("Employee deleted");
+      loadEmployees();
+    }
+
+    // Redirect to update page
+    function updateEmployee(id) {
+      window.location.href = `update_employee.html?id=${id}`;
+    }
+  </script>
+</body>
+</html>
